@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description"
+        content="S3 PAIN GUST - The ultimate management tool for PG owners and tenants. Track occupancy, manage payments, and handle service requests with ease.">
+    <title>S3 PAIN GUST | Premium PG Management</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- SVG Icon Sprite or direct SVG usage for consistent stroke-width: 1.5 -->
+</head>
+
+<body>
+    <div id="login-screen" class="login-screen">
+        <div class="login-card">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <span
+                    style="background: var(--primary-light); color: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 0.7rem; font-weight: 800; letter-spacing: 1.5px;">SECURE
+                    ACCESS</span>
+                <h1
+                    style="margin-top: 16px; font-size: 1.8rem; font-weight: 900; letter-spacing: -1.2px; line-height: 1;">
+                    <span style="color: var(--primary);">S3</span>
+                    <span
+                        style="background: linear-gradient(90deg, #60a5fa, #93c5fd); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; letter-spacing: -0.8px;">PAIN
+                        GUST</span>
+                </h1>
+                <p style="color: var(--text-dim); font-size: 0.75rem; margin-top: 6px; font-weight: 500; opacity: 0.8;">
+                    Experience modern PG management</p>
+            </div>
+            <form id="login-form" onsubmit="app.handleLogin(event)">
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="login-role" onchange="app.updateLoginPresets(this.value)">
+                        <option value="manager">PG Manager</option>
+                        <option value="tenant">Pain Gust (Tenant)</option>
+                    </select>
+                </div>
+                <div class="form-group login-field">
+                    <label>Username</label>
+                    <input type="text" id="login-username" required placeholder="admin" value="admin">
+                </div>
+                <div class="form-group login-field">
+                    <label>Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" value="admin123">
+                </div>
+                <div class="form-group registration-field" style="display: none;">
+                    <label>Choose Username</label>
+                    <input type="text" id="register-username" placeholder="e.g. manager123">
+                </div>
+                <div class="form-group registration-field" style="display: none;">
+                    <label>PG Name</label>
+                    <input type="text" id="register-pg-name" placeholder="e.g. Skyline Residency">
+                </div>
+                <div class="form-group registration-field" style="display: none;">
+                    <label>PG Address</label>
+                    <textarea id="register-pg-address" placeholder="Full Address of the PG" rows="2"
+                        style="width:100%; font-size: 0.9rem; padding: 10px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.08); background: rgba(0,0,0,0.03);"></textarea>
+                </div>
+                <div class="form-group registration-field" style="display: none;">
+                    <label>PG Permission/License Number</label>
+                    <input type="text" id="register-pg-license" placeholder="Official Reg. No.">
+                </div>
+                <div class="form-group registration-field" style="display: none;">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="register-mobile" placeholder="10 Digit Mobile Number">
+                </div>
+                <div class="form-group registration-field" style="display: none;">
+                    <label>Manager ID Proof Type</label>
+                    <select id="register-id-type">
+                        <option value="Aadhaar">Aadhaar</option>
+                        <option value="PAN">PAN Card</option>
+                        <option value="Voter ID">Voter ID</option>
+                        <option value="Passport">Passport</option>
+                    </select>
+                </div>
+                <div class="form-group registration-field" style="display: none;">
+                    <label>ID Proof Number</label>
+                    <input type="text" id="register-id-number" placeholder="Enter ID Number">
+                </div>
+                <div class="form-group registration-field" style="display: none;">
+                    <label>Upload Manager ID (Photo)</label>
+                    <input type="file" id="register-id-photo" accept="image/*" style="font-size: 0.7rem;">
+                </div>
+                <div class="form-group registration-field" style="display: none;">
+                    <label>Upload PG Certificate (PDF/Photo)</label>
+                    <input type="file" id="register-pg-cert" accept="image/*,application/pdf"
+                        style="font-size: 0.7rem;">
+                </div>
+                <div class="form-group registration-field" style="display: none;">
+                    <label>Set Password</label>
+                    <input type="password" id="login-password-reg" placeholder="••••••••">
+                </div>
+                <div class="form-group registration-field" style="display: none;">
+                    <label>Confirm Password</label>
+                    <input type="password" id="register-confirm-password" placeholder="••••••••">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="primary-btn">Sign In</button>
+                <div id="auth-toggle-container" style="text-align: center; margin-top: 16px;">
+                    <a href="#" id="auth-toggle-link" onclick="app.toggleAuthMode(event)"
+                        style="font-size: 0.8rem; color: var(--primary); font-weight: 700; text-decoration: none;">New
+                        Manager? Create Account</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="app" style="display: none;">
+        <header style="padding: 16px 20px;">
+            <div class="brand">
+                <div
+                    style="width: 32px; height: 32px; background: var(--primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 102, 230, 0.15);">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="white" fill="none" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                </div>
+                <h1 style="font-size: 1.4rem; font-weight: 900; letter-spacing: -1px; margin: 0;">
+                    <span style="color: var(--primary);">S3</span>
+                    <span
+                        style="background: linear-gradient(90deg, #60a5fa, #93c5fd); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; letter-spacing: -0.5px;">PAIN
+                        GUST</span>
+                </h1>
+            </div>
+            <button onclick="app.logout()"
+                style="background:none; border:none; color:var(--text-dim); cursor:pointer; font-size: 0.8rem; font-weight: 600;">Logout</button>
+        </header>
+
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="kpi-grid">
+
+                    <div class="card manager-only">
+                        <span class="card-label">Rent Dues</span>
+                        <span class="card-value" id="dues-val">₹0</span>
+                        <span class="card-subtext" style="color: var(--error)">0 Pending</span>
+                    </div>
+                </div>
+
+                <div class="card manager-only" style="margin-bottom: 24px;">
+                    <span class="card-label">Monthly Collection</span>
+                    <span class="card-value" id="collection-val">₹0</span>
+                    <div style="height: 4px; background: #333; border-radius: 2px; margin-top: 8px;">
+                        <div id="collection-progress"
+                            style="width: 0%; height: 100%; background: var(--accent); border-radius: 2px;"></div>
+                    </div>
+                </div>
+
+                <h3 class="manager-only">Quick Actions</h3>
+                <div class="manager-only"
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; margin-bottom: 24px;">
+                    <button class="card" onclick="app.openTenantModal()">
+                        <span style="font-weight: 600;">Add Tenant</span>
+                    </button>
+                    <button class="card" onclick="app.showTab('availability')">
+                        <span style="font-weight: 600;">Manage Rooms</span>
+                    </button>
+                    <button class="card" onclick="app.openPaymentSettingsModal()">
+                        <span style="font-weight: 600;">Payment Settings</span>
+                    </button>
+                </div>
+
+                <!-- 1. Tenant Payment Info (Top Priority) -->
+                <div id="tenant-payment-card-container" class="tenant-only">
+                    <div class="card" style="margin-bottom: 16px; padding: 0; box-shadow: none; border: none;">
+                        <!-- Payment details injected here -->
+                    </div>
+                </div>
+
+                <!-- 2. Today's Menu -->
+                <div id="today-menu-container" style="margin-top: 16px;">
+                    <!-- Today's menu rendered here -->
+                </div>
+
+                <!-- 3. Floor WiFi -->
+                <div id="wifi-section" style="margin-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="font-size: 1.1rem; font-weight: 800;">Floor WiFi</h3>
+                        <button class="badge badge-warning manager-only" onclick="app.openWiFiModal()"
+                            style="border:none; cursor:pointer;">Set WiFi</button>
+                    </div>
+                    <div id="wifi-container" style="display: grid; gap: 12px; margin-top: 12px;">
+                        <!-- WiFi info rendered here -->
+                    </div>
+                </div>
+
+                <!-- 4. Tenant Service Requests -->
+                <div id="tenant-requests-container" class="tenant-only" style="margin-top: 24px;">
+                    <!-- Requests header and list injected here -->
+                </div>
+
+                <!-- 5. PG Address (Bottom Reference) -->
+                <div id="address-container" style="margin-top: 16px;">
+                    <!-- PG Address card rendered here -->
+                </div>
+            </section>
+
+            <!-- Tenants Section -->
+            <section id="tenants" class="section">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <h2 style="margin: 0; font-size: 1.4rem;">Tenants</h2>
+                        <button class="primary-btn" onclick="app.openTenantModal()"
+                            style="width: auto; margin: 0; padding: 6px 14px; font-size: 0.7rem; border-radius: 8px; height: 32px; display: flex; align-items: center;">+
+                            NEW TENANT</button>
+                    </div>
+                    <input type="text" id="tenant-search" placeholder="Search..." oninput="app.filterTenants()"
+                        style="background: white; border: var(--glass-border); color: var(--text-main); padding: 8px 12px; border-radius: 8px; max-width: 180px; font-size: 0.85rem; height: 36px; margin: 0; box-shadow: var(--shadow-premium);">
+                </div>
+                <div id="tenant-list" class="list-container">
+                    <!-- Tenants will be rendered here -->
+                    <div class="card">
+                        <div style="text-align: center; padding: 20px; color: var(--text-dim);">No tenants yet. Add one
+                            to get started!</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Availability Section -->
+            <section id="availability" class="section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2 style="margin: 0; font-size: 1.4rem;">Availability</h2>
+                    <button class="primary-btn" onclick="app.openRoomModal()"
+                        style="width: auto; margin: 0; padding: 6px 14px; font-size: 0.7rem; border-radius: 8px; height: 32px; display: flex; align-items: center;">+
+                        NEW ROOM</button>
+                </div>
+
+                <!-- Sharing Type Selector -->
+                <div class="availability-selector-container">
+                    <fieldset class="availability-fieldset">
+                        <legend>Select Sharing Type</legend>
+                        <div class="availability-selector-inner">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="opacity: 0.6;">
+                                <path d="M4 4h7v7H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h7v7h-7v-7z"></path>
+                            </svg>
+                            <select id="sharing-type-selector" onchange="app.renderAvailability()">
+                                <option value="3">3 - Sharing</option>
+                                <option value="2">2 - Sharing</option>
+                                <option value="1">1 - Sharing</option>
+                                <option value="4">4 - Sharing</option>
+                            </select>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- Color Legend / Status Filter -->
+                <div class="availability-legend">
+                    <label class="legend-item">
+                        <input type="radio" name="avail-filter" value="all" checked onchange="app.renderAvailability()">
+                        <span class="dot all"></span> All
+                    </label>
+                    <label class="legend-item">
+                        <input type="radio" name="avail-filter" value="available" onchange="app.renderAvailability()">
+                        <span class="dot available"></span> Available
+                    </label>
+                    <label class="legend-item">
+                        <input type="radio" name="avail-filter" value="occupied" onchange="app.renderAvailability()">
+                        <span class="dot occupied"></span> Occupied
+                    </label>
+                    <label class="legend-item">
+                        <input type="radio" name="avail-filter" value="notice" onchange="app.renderAvailability()">
+                        <span class="dot notice"></span> Notice
+                    </label>
+                    <label class="legend-item">
+                        <input type="radio" name="avail-filter" value="booked" onchange="app.renderAvailability()">
+                        <span class="dot booked"></span> Booked
+                    </label>
+                </div>
+    </div>
+
+    <!-- Rooms List Container -->
+    <div id="availability-grid" style="display: grid; gap: 16px; margin-top: 20px;">
+        <!-- Room cards will be rendered here -->
+    </div>
+    </section>
+
+    <!-- Food Menu Section -->
+    <section id="food" class="section">
+        <h2>Food Menu</h2>
+        <div id="food-menu-list" style="display: grid; gap: 16px; margin-top: 20px;">
+            <!-- Day-wise menu cards will be rendered here -->
+        </div>
+    </section>
+
+    <!-- Ledger Section -->
+    <section id="ledger" class="section">
+        <!-- LEDGER CONTENT REMOVED FOR BREVITY IN REPLACEMENT CHUNK -->
+    </section>
+
+    <!-- Bookings Section -->
+    <section id="bookings" class="section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="margin: 0; font-size: 1.4rem;">Bookings</h2>
+            <button class="primary-btn" onclick="app.openBookingModal()"
+                style="width: auto; margin: 0; padding: 6px 14px; font-size: 0.7rem; border-radius: 8px; height: 32px; display: flex; align-items: center;">+
+                ADD BOOKING</button>
+        </div>
+
+        <!-- Search Bar for Bookings -->
+        <div class="form-group" style="margin-bottom: 24px;">
+            <div style="position: relative;">
+                <svg style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-dim);"
+                    width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="booking-search" placeholder="Name or Mobile Number"
+                    style="padding-left: 48px; background: white; border: var(--glass-border); border-radius: 12px; box-shadow: var(--shadow-premium);"
+                    oninput="app.filterBookings()">
+            </div>
+        </div>
+
+        <div id="booking-list" class="list-container">
+            <!-- Bookings will be rendered here -->
+        </div>
+    </section>
+
+    <!-- Service Requests Section (Manager) -->
+    <section id="requests" class="section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2>Service Requests</h2>
+        </div>
+        <div id="requests-list" class="list-container">
+            <!-- Requests will be rendered here -->
+        </div>
+    </section>
+    </main>
+
+    <div id="tenant-actions" class="tenant-only" style="padding: 0 20px; margin-bottom: 8px;">
+        <!-- Tenant floating/bottom buttons go here -->
+    </div>
+
+    <div id="action-modal" class="modal" style="max-width: 300px;">
+        <div class="modal-header">
+            <h2>Quick Action</h2>
+            <button class="close-btn" onclick="app.closeModal()">×</button>
+        </div>
+        <div style="display: grid; gap: 12px;">
+            <button class="primary-btn" onclick="app.closeModal(); app.openTenantModal()"
+                style="background: var(--primary); color: white;">+ Add New Tenant</button>
+            <button class="primary-btn" onclick="app.closeModal(); app.openRoomModal()">+ Add New Room</button>
+        </div>
+    </div>
+
+
+
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="app.showTab('dashboard', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>Overview</span>
+        </a>
+        <a href="#" class="nav-item manager-only" onclick="app.showTab('tenants', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Tenants</span>
+        </a>
+        <a href="#" class="nav-item manager-only" onclick="app.showTab('availability', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7"></path>
+                <path d="M19 21V11a7 7 0 0 0-14 0v10"></path>
+            </svg>
+            <span>Availability</span>
+        </a>
+        <a href="#" class="nav-item manager-only" onclick="app.showTab('food', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                <line x1="6" y1="1" x2="6" y2="4"></line>
+                <line x1="10" y1="1" x2="10" y2="4"></line>
+                <line x1="14" y1="1" x2="14" y2="4"></line>
+            </svg>
+            <span>Food</span>
+        </a>
+        <a href="#" class="nav-item manager-only" onclick="app.showTab('requests', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                <line x1="9" y1="9" x2="15" y2="9"></line>
+                <line x1="9" y1="13" x2="12" y2="13"></line>
+            </svg>
+            <span>Requests</span>
+        </a>
+        <a href="#" class="nav-item manager-only" onclick="app.showTab('bookings', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span>Bookings</span>
+        </a>
+        <a href="#" class="nav-item manager-only" onclick="app.showTab('ledger', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            <span>Ledger</span>
+        </a>
+    </nav>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay">
+        <!-- Room Modal -->
+        <div id="room-modal" class="modal">
+            <div class="modal-header">
+                <h2 id="room-modal-title">Add Room</h2>
+                <button class="close-btn" onclick="app.closeModal()">×</button>
+            </div>
+            <form id="room-form" onsubmit="app.handleRoomSubmit(event)">
+                <input type="hidden" id="room-id">
+                <div class="form-group">
+                    <label>Room Name/Number</label>
+                    <input type="text" id="room-name" required placeholder="e.g., 101">
+                </div>
+                <div class="form-group">
+                    <label>Block</label>
+                    <input type="text" id="room-block" required placeholder="e.g., Block A">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Beds</label>
+                        <input type="number" id="room-beds" required min="1" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label>Sharing Type</label>
+                        <select id="room-sharing" required>
+                            <option value="1">1 - Sharing</option>
+                            <option value="2">2 - Sharing</option>
+                            <option value="3" selected>3 - Sharing</option>
+                            <option value="4">4 - Sharing</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Floor</label>
+                    <input type="number" id="room-floor" required min="0" value="0">
+                </div>
+                <button type="submit" class="primary-btn">Save Room</button>
+            </form>
+        </div>
+
+        <!-- Tenant Modal -->
+        <div id="tenant-modal" class="modal">
+            <div class="modal-header">
+                <h2 id="tenant-modal-title">Add Tenant</h2>
+                <button class="close-btn" onclick="app.closeModal()">×</button>
+            </div>
+            <div id="tenant-input-section">
+                <form id="tenant-form" onsubmit="app.handleTenantSubmit(event)">
+                    <input type="hidden" id="tenant-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="tenant-name" required placeholder="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="tenant-phone" required placeholder="9876543210">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Room</label>
+                            <select id="tenant-room-id" required>
+                                <!-- Options populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Bed (Optional)</label>
+                            <input type="text" id="tenant-bed" placeholder="e.g., A">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Rent Amount</label>
+                            <input type="number" id="tenant-rent" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Security Deposit</label>
+                            <input type="number" id="tenant-deposit" required min="0" value="0">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ID Proof Type</label>
+                            <select id="tenant-id-type">
+                                <option value="Aadhaar">Aadhaar</option>
+                                <option value="PAN">PAN</option>
+                                <option value="Voter ID">Voter ID</option>
+                                <option value="Driving License">Driving License</option>
+                                <option value="Passport">Passport</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>ID Proof Number</label>
+                            <input type="text" id="tenant-id-number" placeholder="Enter ID number">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="tenant-status">
+                                <option value="Active">Active</option>
+                                <option value="Notice">On Notice</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>ID Document (Image/PDF)</label>
+                            <input type="file" id="tenant-document" accept="image/*,application/pdf"
+                                style="padding: 8px 0;">
+                        </div>
+                    </div>
+                    <button type="submit" class="primary-btn">Save Tenant</button>
+                </form>
+            </div>
+
+            <div id="tenant-success-section" style="display: none; text-align: center; padding: 20px;">
+                <div
+                    style="background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 16px; border-radius: 12px; margin-bottom: 24px;">
+                    <div style="font-size: 2rem; margin-bottom: 8px;">✅</div>
+                    <h3 style="margin: 0; font-size: 1.25rem;">Tenant Registered!</h3>
+                </div>
+
+                <p style="color: var(--text-dim); margin-bottom: 20px;">Share these credentials with the tenant for
+                    their login:</p>
+
+                <div class="card"
+                    style="text-align: left; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); padding: 16px; margin-bottom: 24px;">
+                    <div style="margin-bottom: 12px;">
+                        <span class="card-label" style="font-size: 0.7rem;">USERNAME</span>
+                        <div id="generated-username"
+                            style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);"></div>
+                    </div>
+                    <div>
+                        <span class="card-label" style="font-size: 0.7rem;">PASSWORD</span>
+                        <div id="generated-password"
+                            style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);"></div>
+                    </div>
+                </div>
+
+                <button class="primary-btn" onclick="app.closeModal()">Close & Continue</button>
+            </div>
+        </div>
+
+        <!-- Document Viewer Modal -->
+        <div id="view-doc-modal" class="modal" style="max-width: 600px; width: 95%;">
+            <div class="modal-header">
+                <h2>Tenant ID Document</h2>
+                <button class="close-btn" onclick="app.closeDocModal()">×</button>
+            </div>
+            <div id="doc-viewer-content"
+                style="min-height: 200px; display: flex; align-items: center; justify-content: center; background: #000; border-radius: var(--radius-sm); overflow: auto; max-height: 70vh;">
+                <!-- Document content (img or iframe) will be injected here -->
+            </div>
+        </div>
+
+        <!-- Payment Modal -->
+        <div id="payment-modal" class="modal">
+            <div class="modal-header">
+                <h2>Record Payment</h2>
+                <button class="close-btn" onclick="app.closeModal()">×</button>
+            </div>
+            <form id="payment-form" onsubmit="app.handlePaymentSubmit(event)">
+                <input type="hidden" id="payment-tenant-id">
+                <input type="hidden" id="payment-type" value="Rent">
+
+                <div id="payment-input-section">
+                    <div class="form-group">
+                        <label>Tenant</label>
+                        <input type="text" id="payment-tenant-name" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount Paid</label>
+                        <input type="number" id="payment-amount" required min="1" oninput="app.updateQR()">
+                    </div>
+                    <div class="form-group">
+                        <label>Method</label>
+                        <select id="payment-method" onchange="app.updateQR()">
+                            <option value="Cash">Cash</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+
+                    <!-- UPI Payment Section (Tenant Only) -->
+                    <div id="upi-section"
+                        style="display: none; margin-top: 20px; padding: 16px; background: rgba(0,0,0,0.03); border-radius: var(--radius-sm); border: 1px dashed var(--accent);">
+                        <div style="text-align: center; margin-bottom: 12px;">
+                            <span class="card-label" style="font-size: 0.7rem; color: var(--accent);">Scan to Pay via
+                                UPI</span>
+                            <div id="qr-container"
+                                style="margin: 12px 0; background: white; padding: 10px; border-radius: 8px; display: inline-block;">
+                                <img id="payment-qr" src="" alt="QR Code"
+                                    style="width: 150px; height: 150px; display: block;">
+                            </div>
+                            <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-main);">
+                                UPI ID: <span id="upi-id" style="color: var(--accent);">s3paingust@upi</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="primary-btn" style="margin-top: 20px;">Record Payment</button>
+                </div>
+
+                <!-- Success Screen (Tenant Only) -->
+                <div id="payment-success-section" style="display: none; text-align: center; padding: 20px 0;">
+                    <div
+                        style="width: 60px; height: 60px; background: var(--success); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 8px;">Payment Recorded!</h3>
+                    <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 24px;">Your payment has been
+                        logged in the system.</p>
+
+                    <button type="button" class="primary-btn" onclick="app.shareReceipt()"
+                        style="background: var(--accent); margin-bottom: 12px;">Share Receipt to Manager</button>
+                    <button type="button" class="primary-btn" onclick="app.closeModal()"
+                        style="background: none; border: 1px solid var(--glass-border); color: var(--text-dim);">Close</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Booking Modal -->
+        <div id="booking-modal" class="modal">
+            <div class="modal-header">
+                <h2 id="booking-modal-title">New Booking</h2>
+                <button class="close-btn" onclick="app.closeModal()">×</button>
+            </div>
+            <form id="booking-form" onsubmit="app.handleBookingSubmit(event)">
+                <input type="hidden" id="booking-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="booking-name" required placeholder="Guest Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" id="booking-phone" required placeholder="9876543210">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Room</label>
+                        <select id="booking-room-id" required onchange="app.updateBookingBeds()">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Bed Number</label>
+                        <select id="booking-bed-number" required>
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Booking Date</label>
+                        <input type="date" id="booking-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Planned Joining</label>
+                        <input type="date" id="booking-joining" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Booking Amount</label>
+                        <input type="number" id="booking-amount" required value="5000">
+                    </div>
+                    <div class="form-group">
+                        <label>Email (Optional)</label>
+                        <input type="email" id="booking-email" placeholder="guest@example.com">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Note</label>
+                    <textarea id="booking-note" rows="2" placeholder="Any special requests..."></textarea>
+                </div>
+                <button type="submit" class="primary-btn">Confirm Booking</button>
+            </form>
+        </div>
+
+        <!-- Room Modal -->
+        <div id="room-modal" class="modal">
+            <div class="modal-header">
+                <h2 id="room-modal-title">Add New Room</h2>
+                <button class="close-btn" onclick="app.closeModal()">×</button>
+            </div>
+            <form id="room-form" onsubmit="app.handleRoomSubmit(event)">
+                <input type="hidden" id="room-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Room Name/Number</label>
+                        <input type="text" id="room-name" required placeholder="e.g., A201">
+                    </div>
+                    <div class="form-group">
+                        <label>Block</label>
+                        <input type="text" id="room-block" required placeholder="e.g., Block A">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Floor</label>
+                        <input type="number" id="room-floor" required placeholder="e.g., 2">
+                    </div>
+                    <div class="form-group">
+                        <label>Sharing Type (Beds)</label>
+                        <select id="room-sharing" required>
+                            <option value="1">1 - Sharing</option>
+                            <option value="2">2 - Sharing</option>
+                            <option value="3" selected>3 - Sharing</option>
+                            <option value="4">4 - Sharing</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="primary-btn">Save Room</button>
+            </form>
+        </div>
+        <!-- WiFi Modal -->
+        <div id="wifi-modal" class="modal">
+            <div class="modal-header">
+                <h2>WiFi Settings</h2>
+                <button class="close-btn" onclick="app.closeModal()">×</button>
+            </div>
+            <form id="wifi-form" onsubmit="app.handleWiFiSubmit(event)">
+                <div class="form-group">
+                    <label>Floor</label>
+                    <select id="setup-wifi-floor" required>
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>WiFi SSID (Name)</label>
+                    <input type="text" id="setup-wifi-ssid" required placeholder="e.g., MyPG_Floor1">
+                </div>
+                <div class="form-group">
+                    <label>WiFi Password</label>
+                    <input type="text" id="setup-wifi-pass" required placeholder="e.g., password123">
+                </div>
+                <button type="submit" class="primary-btn">Save WiFi Details</button>
+            </form>
+        </div>
+        <!-- Address Modal -->
+        <div id="address-modal" class="modal">
+            <div class="modal-header">
+                <h2>PG Address Settings</h2>
+                <button class="close-btn" onclick="app.closeModal()">×</button>
+            </div>
+            <form id="address-form" onsubmit="app.handleAddressSubmit(event)">
+                <div class="form-group">
+                    <label>Full Address</label>
+                    <textarea id="setup-pg-address" required placeholder="e.g., 123, Sector 5, HSR Layout, Bangalore"
+                        style="width: 100%; background: var(--card-bg); border: var(--glass-border); color: white; padding: 12px; border-radius: var(--radius-sm); min-height: 100px; font-family: inherit;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Location Link (Optional)</label>
+                    <input type="url" id="setup-pg-location" placeholder="e.g., Google Maps Link">
+                </div>
+                <button type="submit" class="primary-btn">Save Address</button>
+            </form>
+        </div>
+
+        <!-- Payment Settings Modal (Manager Only) -->
+        <div id="payment-settings-modal" class="modal">
+            <div class="modal-header">
+                <h2>Payment Settings</h2>
+                <button class="close-btn" onclick="app.closeModal()">×</button>
+            </div>
+            <form id="payment-settings-form" onsubmit="app.handlePaymentSettingsSubmit(event)">
+                <div class="form-group">
+                    <label>UPI ID</label>
+                    <input type="text" id="setup-upi-id" required placeholder="e.g., name@upi">
+                </div>
+                <div class="form-group">
+                    <label>Custom Payment QR Code (Image)</label>
+                    <input type="file" id="setup-payment-qr" accept="image/*" style="padding: 8px 0;">
+                    <p style="font-size: 0.7rem; color: var(--text-dim); margin-top: 4px;">If uploaded, this will
+                        replace the default QR code for tenants.</p>
+                </div>
+                <div id="setup-qr-preview" style="text-align: center; margin-top: 12px; display: none;">
+                    <span class="card-label" style="font-size: 0.7rem;">Current QR Preview</span>
+                    <div
+                        style="margin-top: 8px; background: white; padding: 10px; border-radius: 8px; display: inline-block;">
+                        <img id="setup-qr-preview-img" src="" alt="QR Preview"
+                            style="width: 120px; height: 120px; display: block;">
+                    </div>
+                </div>
+                <button type="submit" class="primary-btn" style="margin-top: 20px;">Save Payment Settings</button>
+            </form>
+        </div>
+
+        <!-- Service Request Modal (Tenant) -->
+        <div id="request-modal" class="modal">
+            <div class="modal-header">
+                <h2>Raise Service Request</h2>
+                <button class="close-btn" onclick="app.closeModal()">×</button>
+            </div>
+            <form id="request-form" onsubmit="app.handleRequestSubmit(event)">
+                <div class="form-group">
+                    <label>Request Type</label>
+                    <select id="request-type" required>
+                        <option value="Room Cleaning">Room Cleaning</option>
+                        <option value="Restroom Cleaning">Restroom Cleaning</option>
+                        <option value="Bedsheet Change">Bedsheet/Bed Change</option>
+                        <option value="Electrical Issue">Electrical Issue</option>
+                        <option value="Plumbing Issue">Plumbing Issue</path>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Brief Description</label>
+                    <textarea id="request-description" required
+                        placeholder="Describe your issue or timing preference..."
+                        style="width: 100%; background: var(--card-bg); border: var(--glass-border); color: white; padding: 12px; border-radius: var(--radius-sm); min-height: 80px; font-family: inherit;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Photo Evidence (Mandatory)</label>
+                    <input type="file" id="request-photo" accept="image/*" required style="padding: 8px 0;">
+                </div>
+                <button type="submit" class="primary-btn">Raise Request</button>
+            </form>
+        </div>
+
+        <!-- Request Photo Viewer Modal -->
+        <div id="request-photo-modal" class="modal">
+            <div class="modal-header">
+                <h2>Request Detail</h2>
+                <button class="close-btn" onclick="app.closeModal()">×</button>
+            </div>
+            <div id="request-photo-content" style="text-align: center;">
+                <img id="view-request-img" src=""
+                    style="max-width: 100%; border-radius: var(--radius-sm); margin-bottom: 12px;">
+                <p id="view-request-desc" style="font-size: 0.9rem; color: var(--text-dim);"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
